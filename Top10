@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>توب 10 — Pixel Art</title>
+  <style>
+    :root {
+      --bg-panel: rgba(13, 24, 38, 0.9);
+      --bg-card: rgba(20, 35, 54, 0.88);
+      --border-gold: #f5b942;
+      --border-ink: #070c14;
+      --text-main: #f4f7fb;
+      --text-muted: #a6b7cb;
+      --accent-teal: #2dd4bf;
+      --accent-amber: #fbbf24;
+      --accent-red: #f87171;
+      --accent-green: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+      image-rendering: pixelated;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: #060b12;
+      color: var(--text-main);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
+    }
+
+    #desertBackdrop {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.14) 0px,
+        rgba(0, 0, 0, 0.14) 2px,
+        transparent 2px,
+        transparent 5px
+      );
+    }
+
+    .app {
+      position: relative;
+      z-index: 2;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 18px 14px 36px;
+    }
+
+    .pixel-box {
+      background: var(--bg-panel);
+      border: 3px solid var(--border-gold);
+      box-shadow: 0 0 0 3px var(--border-ink), 0 8px 0 var(--border-ink);
+      border-radius: 0;
+    }
+
+    header.top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: 1px;
+      color: var(--accent-amber);
+      text-shadow: 2px 2px 0 var(--border-ink);
+    }
+
+    .badge {
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      border: 2px solid var(--border-ink);
+      background: #17344a;
+      color: var(--accent-teal);
+    }
+
+    .badge.free {
+      background: #143628;
+      color: var(--accent-green);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      background: #1e334d;
+      border: 2px solid var(--border-gold);
+      box-shadow: 0 4px 0 var(--border-ink);
+      padding: 8px 12px;
+      border-radius: 0;
+      transition: transform 0.06s ease;
+    }
+
+    button:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--border-ink);
+    }
+
+    button.primary {
+      background: #b45309;
+      color: #fffbeb;
+    }
+
+    button.ghost {
+      background: rgba(12, 22, 35, 0.85);
+      border-color: #64748b;
+    }
+
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .hud-cell {
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .hud-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .hud-val {
+      font-size: 1.15rem;
+      color: var(--accent-amber);
+      font-weight: 700;
+    }
+
+    .selectors {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    select, input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      background: #0a1420;
+      border: 2px solid var(--border-gold);
+      box-shadow: inset 0 2px 0 var(--border-ink);
+      border-radius: 0;
+      outline: none;
+    }
+
+    .progress-wrap {
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .pixel-blocks {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .pixel-block {
+      height: 14px;
+      background: #132234;
+      border: 2px solid var(--border-ink);
+    }
+
+    .pixel-block.filled {
+      background: var(--accent-green);
+    }
+
+    .board {
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .guess-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .slots {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .hud, .selectors, .slots {
+        grid-template-columns: 1fr;
+      }
+      .guess-row {
+        flex-direction: column;
+      }
+    }
+
+    .slot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg-card);
+      border: 2px solid #334e6e;
+      min-height: 48px;
+    }
+
+    .slot.found {
+      border-color: var(--accent-green);
+      background: rgba(20, 62, 44, 0.85);
+    }
+
+    .slot-rank {
+      font-weight: 700;
+      color: var(--accent-amber);
+      min-width: 28px;
+    }
+
+    .slot-text {
+      flex: 1;
+      font-size: 0.92rem;
+    }
+
+    .status-msg {
+      margin-top: 12px;
+      min-height: 24px;
+      font-size: 0.9rem;
+      color: var(--accent-teal);
+    }
+
+    footer.dev-footer {
+      text-align: center;
+      padding: 14px;
+    }
+
+    .dev-trigger {
+      background: transparent;
+      border: 2px dashed var(--border-gold);
+      box-shadow: none;
+      color: var(--accent-amber);
+      padding: 8px 16px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(2, 6, 12, 0.78);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      padding: 18px;
+    }
+
+    .social-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px;
+      margin-top: 10px;
+      background: #0d1a29;
+      border: 2px solid #3b5878;
+      flex-wrap: wrap;
+    }
+
+    .social-item a {
+      color: var(--accent-teal);
+      text-decoration: none;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="desertBackdrop" aria-hidden="true"></canvas>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <div class="app">
+    <header class="top-bar pixel-box">
+      <div class="brand">
+        <h1>توب 10</h1>
+        <span class="badge">3liii</span>
+        <span class="badge free">مجاني للجميع</span>
+      </div>
+      <div class="controls">
+        <button id="hintBtn" type="button">تلميح (-25)</button>
+        <button id="revealBtn" type="button" class="ghost">كشف الباقي</button>
+        <button id="soundBtn" type="button" class="ghost">الصوت: تشغيل</button>
+      </div>
+    </header>
+
+    <section class="hud">
+      <div class="hud-cell pixel-box">
+        <div class="hud-label">النقاط</div>
+        <div class="hud-val" id="scoreVal">0</div>
+      </div>
+      <div class="hud-cell pixel-box">
+        <div class="hud-label">السلسلة</div>
+        <div class="hud-val" id="streakVal">0</div>
+      </div>
+      <div class="hud-cell pixel-box">
+        <div class="hud-label">الوقت</div>
+        <div class="hud-val" id="timeVal">120</div>
+      </div>
+      <div class="hud-cell pixel-box">
+        <div class="hud-label">المكشوف</div>
+        <div class="hud-val" id="foundVal">0/10</div>
+      </div>
+    </section>
+
+    <section class="selectors pixel-box">
+      <div>
+        <label for="modeSelect">الطور</label>
+        <select id="modeSelect">
+          <option value="solo">اللعب الفردي</option>
+          <option value="vs">المواجهة التنافسية</option>
+          <option value="daily">توب 10 اليومية</option>
+        </select>
+      </div>
+      <div>
+        <label for="categorySelect">التصنيف</label>
+        <select id="categorySelect"></select>
+      </div>
+    </section>
+
+    <section class="progress-wrap pixel-box">
+      <div style="display:flex;justify-content:space-between;font-size:0.85rem;">
+        <span>تقدم القائمة</span>
+        <span id="progressText">0%</span>
+      </div>
+      <div class="pixel-blocks" id="pixelProgress"></div>
+    </section>
+
+    <main class="board pixel-box">
+      <form class="guess-row" id="guessForm">
+        <input id="guessInput" type="text" placeholder="اكتب تخمينك هنا (عربي أو إنجليزي)..." autocomplete="off" />
+        <button type="submit" class="primary">تأكيد</button>
+      </form>
+      <div class="slots" id="slotsGrid"></div>
+      <div class="status-msg" id="statusMsg">ابدأ بكتابة أول عنصر في القائمة!</div>
+    </main>
+
+    <footer class="dev-footer pixel-box">
+      <button id="devBtn" class="dev-trigger" type="button">المطور: 3li</button>
+    </footer>
+  </div>
+
+  <div class="modal-backdrop" id="devModal" role="dialog" aria-modal="true" aria-labelledby="devModalTitle">
+    <div class="modal-card pixel-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 id="devModalTitle" style="margin:0;font-size:1.1rem;color:var(--accent-amber);">حسابات المطور — 3li</h2>
+        <button id="closeModalBtn" type="button" class="ghost">إغلاق</button>
+      </div>
+
+      <div class="social-item">
+        <div>
+          <div style="font-size:0.78rem;color:var(--text-muted);">TikTok</div>
+          <a href="https://www.tiktok.com/@ice_3liiiiii" target="_blank" rel="noopener noreferrer">@ice_3liiiiii</a>
+        </div>
+        <button type="button" data-copy="@ice_3liiiiii">نسخ</button>
+      </div>
+
+      <div class="social-item">
+        <div>
+          <div style="font-size:0.78rem;color:var(--text-muted);">X / Twitter</div>
+          <a href="https://x.com/its_3liiii" target="_blank" rel="noopener noreferrer">@its_3liiii</a>
+        </div>
+        <button type="button" data-copy="@its_3liiii">نسخ</button>
+      </div>
+
+      <div id="copyToast" style="margin-top:10px;font-size:0.82rem;color:var(--accent-green);min-height:20px;"></div>
+    </div>
+  </div>
+
+  <script>
+    const CATEGORIES = [
+      {
+        id: "foods",
+        name: "أفضل 10 أكلات في العالم",
+        items: [
+          { ar: "بيتزا", en: ["pizza"], hint: "إيطالية بالجبن والصلصة" },
+          { ar: "سوشي", en: ["sushi"], hint: "أرز وسمك ياباني" },
+          { ar: "برجر", en: ["burger", "hamburger"], hint: "لحم داخل خبز" },
+          { ar: "تاكو", en: ["taco", "tacos"], hint: "مكسيكية في خبز ذرة" },
+          { ar: "معصوب", en: ["masoub", "masoob"], hint: "موز وخبز وسمن وعسل" },
+          { ar: "كبسة", en: ["kabsa"], hint: "أرز وبهارات ولحم أو دجاج" },
+          { ar: "رامين", en: ["ramen"], hint: "نودلز يابانية في مرق" },
+          { ar: "باستا", en: ["pasta"], hint: "معكرونة إيطالية" },
+          { ar: "شاورما", en: ["shawarma"], hint: "لحم أو دجاج مشوي ملفوف" },
+          { ar: "كرواسون", en: ["croissant"], hint: "مخبوزات فرنسية هشة" }
+        ]
+      },
+      {
+        id: "football",
+        name: "أشهر 10 لاعبي كرة قدم",
+        items: [
+          { ar: "كريستيانو رونالدو", en: ["ronaldo", "cr7"], hint: "الدون البرتغالي" },
+          { ar: "ليونيل ميسي", en: ["messi"], hint: "البرغوث الأرجنتيني" },
+          { ar: "كيليان مبابي", en: ["mbappe"], hint: "مهاجم فرنسي سريع" },
+          { ar: "إيرلينغ هالاند", en: ["haaland"], hint: "هداف نرويجي" },
+          { ar: "محمد صلاح", en: ["salah", "mo salah"], hint: "الملك المصري" },
+          { ar: "زين الدين زيدان", en: ["zidane"], hint: "أسطورة وسط فرنسية" },
+          { ar: "رونالدينيو", en: ["ronaldinho"], hint: "ساحر برازيلي" },
+          { ar: "نيمار", en: ["neymar"], hint: "مهاري برازيلي" },
+          { ar: "كيفن دي بروين", en: ["de bruyne", "kdb"], hint: "صانع لعب بلجيكي" },
+          { ar: "لوكا مودريتش", en: ["modric"], hint: "مايسترو كرواتي" }
+        ]
+      },
+      {
+        id: "games",
+        name: "أشهر 10 ألعاب فيديو",
+        items: [
+          { ar: "جراند ثفت أوتو", en: ["gta", "grand theft auto"], hint: "عالم مفتوح شهير" },
+          { ar: "ماين كرافت", en: ["minecraft"], hint: "مكعبات وبناء" },
+          { ar: "فيفا", en: ["fifa", "ea fc", "fc"], hint: "محاكاة كرة القدم" },
+          { ar: "فورتنايت", en: ["fortnite"], hint: "باتل رويال وبناء" },
+          { ar: "ريزدنت إيفل", en: ["resident evil"], hint: "رعب وبقاء" },
+          { ar: "كول أوف ديوتي", en: ["cod", "call of duty"], hint: "تصويب عسكري" },
+          { ar: "ريد ديد", en: ["red dead", "rdr2"], hint: "الغرب الأمريكي" },
+          { ar: "زيلدا", en: ["zelda"], hint: "مغامرات نينتندو" },
+          { ar: "ماريو", en: ["mario"], hint: "منصات كلاسيكية" },
+          { ar: "روبلوكس", en: ["roblox"], hint: "منصة ألعاب مجتمعية" }
+        ]
+      },
+      { id: "countries", name: "أكبر 10 دول مساحة", items: [
+        { ar: "روسيا", en: ["russia"], hint: "الأكبر عالمياً" }, { ar: "كندا", en: ["canada"], hint: "أمريكا الشمالية" },
+        { ar
